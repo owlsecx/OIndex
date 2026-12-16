@@ -1,91 +1,99 @@
-# 🦉 OIndex
+<h1 align="center">🦉 OIndex</h1>
+
+<p align="center"><b>Google Dork Builder &amp; OSINT Search</b><br/>
+70+ templates · interactive builder · batch runs · multi-domain URLs · combinator · favorites · history</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-OReconnaissance-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Source_by_2027-red?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-2.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-ORecon-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OIndex** — Google Dork Builder & OSINT Search
+<p align="center">
+  <a href="https://github.com/owlsecx/OIndex/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
-
----
+> ⚠️ **AUTHORISED OSINT AND SECURITY RESEARCH ONLY.** Use dorks only against
+> targets you own or are permitted to research.
 
 ## 📌 Overview
 
-OIndex builds, organises, and runs Google-dork style OSINT queries from a large template library. Operators can target a domain, pick categories, supply custom or batch dorks, and either auto-search or print URLs offline. HTML-oriented reporting supports authorised open-source collection.
+> 🔓 Fully open source (GNU GPL-3.0) · Python standard library (automation deps optional).
 
----
+OIndex builds, organises and runs Google-dork / search-engine queries for OSINT.
+It ships 70+ built-in templates across many categories (login, files, config,
+database, cameras, vulnerabilities, cloud, api, git, pastebin, …), an interactive
+dork builder, batch runs from a file, a multi-domain URL generator, a dork
+combinator, favorites and session history, search-engine switching
+(Google / Bing / DuckDuckGo / Startpage / Brave / Yandex), an offline
+`--print-urls` mode, and TXT / JSON / CSV / HTML reports. Automated search and
+clipboard are optional (`googlesearch-python`, `pyperclip`); everything else
+works with the standard library.
+
+## 💭 Why I built this
+
+Good dorking is a library plus a workflow: a set of proven templates, a fast way
+to point them at a domain, somewhere to keep the good ones, and clean output you
+can hand off. I wanted that in one terminal tool — build or pick a dork, generate
+the URLs offline, optionally run them, and export a report — without memorising
+operators or copy-pasting into a browser bar.
 
 ## ✨ Features
 
-- 100+ built-in dork templates across many categories
-- Domain substitution into templates via -d/--domain
-- Category runs, custom -q queries, and batch dork files
-- Multi-engine backend selection with result count and delay controls
-- Offline --print-urls mode with no browser or network
-- List-categories helper for template discovery
+- **70+ templates** across many categories (`--list-categories`)
+- **Interactive dork builder** and a **template browser**
+- **Batch** dork runs from a file, **multi-domain** URL generator
+- **Dork combinator** — merge operators into one query
+- **Favorites** and session **history** (JSON-backed)
+- **Search-engine switching** — Google / Bing / DDG / Startpage / Brave / Yandex
+- **Offline `--print-urls`** mode (no network needed)
+- Optional automated search (`googlesearch-python`) and clipboard (`pyperclip`)
+- **Reports** — TXT / JSON / CSV / **HTML**
+- Interactive menu-driven TUI and a full non-interactive CLI
 
----
+## 📥 Install
 
-## ⚙️ Requirements
-
-- **Linux**
-- **No Python installation needed** — runs as a standalone executable
-
----
+```bash
+git clone https://github.com/owlsecx/OIndex.git
+cd OIndex
+pip install .                 # core tool
+pip install ".[automation]"   # + googlesearch-python & pyperclip
+# or: python3 -m oindex
+```
 
 ## 🚀 Usage
 
 ```bash
-./OIndex -d example.com -c files --print-urls
-./OIndex -d example.com -c exposed --num 10 --delay 2
-./OIndex -q 'site:example.com ext:log' --print-urls
-./OIndex --help
+OIndex                                                   # interactive menu
+OIndex --list-categories                                 # show template categories
+OIndex --print-urls --domain example.com --category login
+OIndex --print-urls --domain example.com --query 'intitle:"index of"'
+OIndex --print-urls --domain example.com --category files --engine bing --num 5
+OIndex --batch dorks.txt --domain example.com
+OIndex --version
 ```
 
----
+## 🗂️ Project layout
+
+A Python package (`oindex/`): `identity_constants`, `optional_deps`,
+`terminal_size`, `logging_setup`, `colour_design_system`, `session_state`,
+`dork_db`, `validation`, `search_url`, `banner`, `input_helpers`, `clipboard`,
+`dork_executor`, `history`, `save_results`, `execute_widget`, the action modules
+(`action_templates`, `action_builder`, `action_batch`, `action_browse`,
+`action_history`, `action_multidomain`, `action_combinator`, `action_favorites`,
+`action_settings`), `help_screen`, `signal_handler`, `main_menu`, `cli_mode` and
+`entry_point`.
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
-
-🔗 [owlsec.org](https://owlsec.org)
-
----
+275+ original security and privacy tools — [owlsec.org](https://owlsec.org).
 
 ## ©️ License
 
-© 2026 Owlsec LLC. All rights reserved — source will be published by 1 January 2027.
-
-*Tools are distributed as pre-built executables until their source is published, by 1 January 2027 at the latest.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is a pre-built executable until its source is published. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OIndex --help   # watch every network call
-firejail --net=none ./OIndex --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+© 2026 Khaled.s.Haddad / Owlsec LLC — [GNU GPL-3.0](LICENSE).

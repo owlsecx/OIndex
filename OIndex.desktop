@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OIndex
+GenericName=Google Dork Builder & OSINT Search
+Comment=Google Dork Builder & OSINT Search — 70+ templates, interactive builder, batch runs, multi-domain URLs, combinator, favorites and HTML/TXT/JSON/CSV reports
+Exec=x-terminal-emulator -e bash -c "OIndex; echo; read -n1 -r -p 'Press any key to close...'"
+Icon=/usr/share/icons/Owl.png
+Terminal=false
+Categories=ORecon;
+Keywords=OIndex;owlsec;osint;dork;google;recon;search;
+StartupNotify=true

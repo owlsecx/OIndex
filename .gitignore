@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# OIndex reports / history / logs
+/oindex_reports/
+
+# compiled binary
+OIndex
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

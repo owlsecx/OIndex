@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oindex"
+version = "1.0"
+description = "Google dork builder & OSINT search — 70+ dork templates across many categories, interactive builder, batch runs, multi-domain URL generator, dork combinator, favorites/history, search-engine switching, offline URL mode and TXT/JSON/CSV/HTML reports"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0" }
+authors = [{ name = "khaled.s.haddad" }]
+keywords = ["osint", "google-dork", "dork", "recon", "search", "owlsec"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+]
+
+[project.optional-dependencies]
+automation = ["googlesearch-python", "pyperclip"]
+
+[project.urls]
+Homepage = "https://owlsec.org"
+
+[project.scripts]
+OIndex = "oindex.entry_point:main"
+
+[tool.setuptools]
+packages = ["oindex"]
