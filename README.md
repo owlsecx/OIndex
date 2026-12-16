@@ -19,8 +19,7 @@
 
 ---
 
-> ⚠️ **AUTHORISED OSINT AND SECURITY RESEARCH ONLY.** Use dorks only against
-> targets you own or are permitted to research.
+> ⚠️ **AUTHORISED USE ONLY** — Use dorks only against targets you own or are permitted to research. Unauthorised use is illegal.
 
 ## 📌 Overview
 
@@ -56,6 +55,13 @@ operators or copy-pasting into a browser bar.
 - Optional automated search (`googlesearch-python`) and clipboard (`pyperclip`)
 - **Reports** — TXT / JSON / CSV / **HTML**
 - Interactive menu-driven TUI and a full non-interactive CLI
+
+## ⚙️ Requirements
+
+- **Linux**
+- Prebuilt binary: nothing else needed
+- From source: Python 3.8+, standard library only
+- Optional (`pip install .[automation]`): `googlesearch-python`, `pyperclip`
 
 ## 📥 Install
 
