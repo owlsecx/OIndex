@@ -8,7 +8,7 @@ version = "1.0"
 description = "Google dork builder & OSINT search — 70+ dork templates across many categories, interactive builder, batch runs, multi-domain URL generator, dork combinator, favorites/history, search-engine switching, offline URL mode and TXT/JSON/CSV/HTML reports"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ["osint", "google-dork", "dork", "recon", "search", "owlsec"]
 classifiers = [
