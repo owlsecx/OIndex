@@ -28,8 +28,8 @@ def action_history():
               f"  {color('results:', C.DIM)} {entry['results']}")
         print()
 
-    if _confirm("Save history to file?"):
-        _save_history()
+    if _confirm("Save this session to disk, replacing any previous history file?"):
+        _save_history(confirmed=True)
         _ok(f"History → {_history_file}")
 
     pause()

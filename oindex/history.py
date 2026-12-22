@@ -20,8 +20,9 @@ def _add_history(query: str, domain: str,
         "results": results,
     })
 
-def _save_history():
-    if not _history:
+def _save_history(*, confirmed: bool = False):
+    """Only persist an explicitly requested snapshot, never on exit or interrupt."""
+    if not confirmed or not _history:
         return
     REPORT_DIR.mkdir(exist_ok=True)
     _history_file.write_text(

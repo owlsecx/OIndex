@@ -21,10 +21,17 @@ def _init_log():
     logging.basicConfig(
         filename=str(_logfile),
         level=logging.INFO,
-        format="%(asctime)s [%(levelname)s] %(message)s",
+        format="%(asctime)s [%(levelname)s] %(module)s:%(lineno)d %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
     )
 
 def _log(msg: str, level: str = "info"):
     fn = getattr(logging, level, logging.info)
-    fn(msg)
+    # Log events and severity without recording searches, URLs or error text.
+    if msg.startswith("SEARCH ERROR:"):
+        event = "Search failed"
+    elif msg.startswith("SEARCH "):
+        event = "Search completed"
+    else:
+        event = "Session event"
+    fn(event, stacklevel=2)
