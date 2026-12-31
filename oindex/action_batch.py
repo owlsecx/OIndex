@@ -1,18 +1,17 @@
 from __future__ import annotations
 
 from datetime import datetime
-from pathlib import Path
 from typing import Dict, List
 import time
 
 from .banner import show_banner
 from .colour_design_system import C, _err, _info, _ok, _sep, _warn, color, pause
-from .dork_executor import _run_dork
+from .dork_executor import KEY_VARIABLE, SearchError, _run_dork, auto_search_ready
+from .execute_widget import open_in_browser
 from .input_helpers import _ask, _confirm
-from .optional_deps import HAVE_GSEARCH
-from .save_results import _save_results
+from .save_results import _save_html, _save_results, merge_results
 from .search_url import _search_url
-from .validation import _validate_domain
+from .validation import _validate_domain, read_lines
 
 # ═══════════════════════════════════════════════════════════════
 # ACTION 3 — BATCH DORK RUN
@@ -28,20 +27,10 @@ def action_batch():
     print()
 
     path_str = _ask("Dork list file", "dorks.txt")
-    path     = Path(path_str)
-    if not path.exists():
-        _err(f"File not found: {path}")
-        pause(); return
-
     try:
-        raw_lines = path.read_text(encoding="utf-8").splitlines()
-        dorks = [
-            ln.strip()
-            for ln in raw_lines
-            if ln.strip() and not ln.strip().startswith("#")
-        ]
-    except Exception as exc:
-        _err(f"Cannot read file: {exc}")
+        dorks = read_lines(path_str)
+    except OSError as exc:
+        _err(f"Cannot read {path_str}: {exc.strerror or exc}")
         pause(); return
 
     if not dorks:
@@ -49,41 +38,49 @@ def action_batch():
         pause(); return
 
     _info(f"Loaded {color(str(len(dorks)), C.WHITE)} dorks from "
-          f"{color(str(path), C.CYAN)}")
+          f"{color(path_str, C.CYAN)}")
     print()
 
     # Optional domain substitution
     raw_domain = _ask(
         "Substitute {domain} with (Enter to skip)", "")
     domain = _validate_domain(raw_domain)
+    if raw_domain and not domain:
+        _err(f"Not a valid domain: {raw_domain}")
+        pause(); return
     if domain:
         dorks = [d.replace("{domain}", domain) for d in dorks]
         _info(f"Domain substitution: {color(domain, C.WHITE)}")
     print()
 
     mode_opts = "(b)rowser-open"
-    if HAVE_GSEARCH:
+    if auto_search_ready():
         mode_opts += " / (s)earch-auto"
     mode_opts += " / (l)ist-URLs-only"
 
     mode = _ask(f"Mode: {mode_opts}", "l").lower()
 
-    if mode.startswith("s") and not HAVE_GSEARCH:
-        _err("googlesearch-python not installed. Falling back to list mode.")
+    if mode.startswith("s") and not auto_search_ready():
+        _err(f"Auto-search needs a Brave Search API key in ${KEY_VARIABLE}. Falling back to list mode.")
         mode = "l"
 
     delay = 3.0
     num   = 5
-    try:
-        delay = float(_ask("Delay between dorks (s)", "3.0"))
-        if mode.startswith("s"):
-            num = int(_ask("Results per dork", "5"))
-    except ValueError:
-        pass
+    if mode[:1] in ("b", "s"):
+        try:
+            delay = float(_ask("Delay between dorks (s)", "3.0"))
+            if mode.startswith("s"):
+                num = int(_ask("Results per dork", "5"))
+            if num < 1 or not 0 <= delay <= 3600:
+                raise ValueError
+        except ValueError:
+            _warn("Not a usable number, using 3 seconds and 5 results.")
+            delay, num = 3.0, 5
 
     all_urls: List[Dict] = []
     ts      = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     t_start = time.time()
+    failed  = 0
 
     print()
     print(color("  ┌─ RUNNING", C.YELLOW + C.BOLD))
@@ -94,18 +91,25 @@ def action_batch():
         print(f"  {prefix}  {color(dork[:60], C.YELLOW)}")
 
         if mode.startswith("b"):
-            webbrowser.open(_search_url(dork))
-            time.sleep(delay)
+            open_in_browser(_search_url(dork))
+            if i < len(dorks):
+                time.sleep(delay)
 
         elif mode.startswith("s"):
-            urls = _run_dork(dork, num, delay)
+            try:
+                urls = _run_dork(dork, num, delay)
+            except SearchError as exc:
+                _err(f"Search failed: {exc}")
+                failed += 1
+                continue
             for url in urls:
                 all_urls.append({"dork": dork, "url": url})
                 print(f"    {color('◆', C.GREEN)}"
                       f"  {color(url[:65], C.CYAN)}")
             if not urls:
                 _warn("No results for this dork.")
-            time.sleep(delay)
+            if i < len(dorks):
+                time.sleep(delay)
 
         else:  # list mode
             all_urls.append({
@@ -118,13 +122,19 @@ def action_batch():
     print(_sep())
     _ok(f"{len(dorks)} dorks processed  ({elapsed:.1f}s)")
 
+    if failed:
+        _warn(f"{failed} dork(s) could not be searched.")
+    all_urls = merge_results(all_urls)
     if all_urls:
-        _ok(f"{len(all_urls)} URL(s) collected.")
+        _ok(f"{len(all_urls)} different URL(s) collected.")
         if _confirm("Save results?"):
             _save_results(
                 f"batch ({len(dorks)} dorks)",
                 domain, all_urls, "batch", ts,
                 is_batch=True)
+            if _confirm("Also export HTML report?"):
+                _save_html(f"batch ({len(dorks)} dorks)", domain,
+                           all_urls, "batch", ts, is_batch=True)
 
     print(_sep())
     pause()

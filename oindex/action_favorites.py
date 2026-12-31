@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from .banner import show_banner
-from .colour_design_system import C, _ok, _warn, color, pause
+from .colour_design_system import C, _ok, _warn, cell, color, pause
 from .execute_widget import _execute_query
 from .input_helpers import _ask, _confirm
 from .save_results import _load_favorites, _save_favorites
@@ -22,8 +22,8 @@ def action_favorites():
         pause(); return
 
     for i, entry in enumerate(state._favorites, 1):
-        print(f"  {color(str(i), C.BLUE):<5}"
-              f"{color(entry.get('ts',''), C.DIM):<22}"
+        print(f"  {cell(i, 5, C.BLUE)}"
+              f"{cell(entry.get('ts',''), 21, C.DIM)}"
               f"{color(entry.get('query','')[:50], C.YELLOW)}")
         print(f"       {color('category:', C.DIM)} {entry.get('cat','')}"
               f"  {color('domain:', C.DIM)} {entry.get('domain','')}")
@@ -33,8 +33,8 @@ def action_favorites():
     if sel.lower() == "c":
         if _confirm("Clear all favorites?"):
             state._favorites.clear()
-            _save_favorites()
-            _ok("Favorites cleared.")
+            if _save_favorites():
+                _ok("Favorites cleared.")
     elif sel.isdigit():
         idx = int(sel) - 1
         if 0 <= idx < len(state._favorites):

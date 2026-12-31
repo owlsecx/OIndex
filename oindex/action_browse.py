@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from .own_templates import total_dorks
 from datetime import datetime
 
 from .banner import show_banner
-from .colour_design_system import C, _ok, color, pause
-from .dork_db import CATEGORIES, CAT_COLORS, DORK_DB, TOTAL_DORKS
+from .colour_design_system import C, cell, color, pause
+from .dork_db import CATEGORIES, CAT_COLORS, DORK_DB
 from .identity_constants import DEV, SITE, TOOL, VERSION
 from .input_helpers import _ask, _confirm
+from .save_results import _write_text
 from .session_state import REPORT_DIR
 
 # ═══════════════════════════════════════════════════════════════
@@ -17,7 +19,7 @@ from .session_state import REPORT_DIR
 def action_browse():
     show_banner()
     print(color(
-        f"  ┌─ ALL TEMPLATES  ({TOTAL_DORKS} dorks  ·  "
+        f"  ┌─ ALL TEMPLATES  ({total_dorks()} dorks  ·  "
         f"{len(CATEGORIES)} categories)",
         C.YELLOW + C.BOLD))
     print()
@@ -37,17 +39,16 @@ def action_browse():
             continue
         print(color(f"  ┌─ {cat.upper()} ({len(matched)})", col + C.BOLD))
         for name, tpl, desc in matched:
-            print(f"    {color(name, C.WHITE):<34}"
+            print(f"    {cell(name, 28, C.WHITE)}"
                   f"  {color(desc, C.DIM)}")
         print()
 
     if _confirm("Export all templates to file?"):
-        REPORT_DIR.mkdir(exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         out   = REPORT_DIR / f"oindex_templates_{stamp}.txt"
         lines = [
             f"{TOOL} {VERSION}  ·  {DEV}  ·  {SITE}",
-            f"Dork Template Library  ·  {TOTAL_DORKS} dorks",
+            f"Dork Template Library  ·  {total_dorks()} dorks",
             "=" * 70, "",
         ]
         for cat in CATEGORIES:
@@ -58,7 +59,6 @@ def action_browse():
                     f"  {tpl}",
                     f"  # {desc}", "",
                 ]
-        out.write_text("\n".join(lines), encoding="utf-8")
-        _ok(f"Exported → {out}")
+        _write_text(out, "\n".join(lines))
 
     pause()

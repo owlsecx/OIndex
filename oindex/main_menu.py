@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import signal
+from .own_templates import total_dorks
 import sys
 import time
 
@@ -14,14 +14,14 @@ from .action_multidomain import action_multidomain
 from .action_settings import action_settings
 from .action_templates import action_templates
 from .banner import show_banner
-from .colour_design_system import C, _sep, _warn, clear, color
-from .dork_db import CATEGORIES, TOTAL_DORKS
+from .colour_design_system import C, _sep, _warn, clear, cell, color
+from .dork_db import CATEGORIES
 from .help_screen import show_help
 from .history import _save_history
 from .identity_constants import DEV, SITE
-from .optional_deps import HAVE_CLIP, HAVE_GSEARCH
+from .dork_executor import KEY_VARIABLE, auto_search_ready
+from .optional_deps import HAVE_CLIP
 from .save_results import _load_favorites
-from .signal_handler import _on_sigint
 from . import session_state as state
 
 # ═══════════════════════════════════════════════════════════════
@@ -30,15 +30,14 @@ from . import session_state as state
 
 
 def main_menu():
-    signal.signal(signal.SIGINT, _on_sigint)
     _load_favorites()
 
     while True:
         show_banner()
 
-        gs_s = (color("✔ googlesearch-python  (auto-search enabled)", C.GREEN)
-                if HAVE_GSEARCH
-                else color("○ googlesearch-python not installed  (browser/list mode only)", C.DIM))
+        gs_s = (color("✔ Brave Search API key  (auto-search enabled)", C.GREEN)
+                if auto_search_ready()
+                else color(f"○ auto-search off, set ${KEY_VARIABLE}  (browser and list mode work)", C.DIM))
         cl_s = (color("✔ pyperclip  (clipboard enabled)", C.GREEN)
                 if HAVE_CLIP
                 else color("○ pyperclip not installed", C.DIM))
@@ -46,14 +45,14 @@ def main_menu():
         print(f"  {gs_s}")
         print(f"  {cl_s}")
         print(color(
-            f"  {TOTAL_DORKS} templates  ·  {len(CATEGORIES)} categories  ·  "
+            f"  {total_dorks()} templates  ·  {len(CATEGORIES)} categories  ·  "
             f"engine: {color(state._active_engine, C.CYAN)}",
             C.DIM))
         print()
 
         items = [
             ("1", "Dork Templates",
-             f"browse {TOTAL_DORKS}+ ready-made dorks by category"),
+             f"browse {total_dorks()} ready-made dorks by category"),
             ("2", "Dork Builder",
              "build a custom dork interactively"),
             ("3", "Batch Run",
@@ -74,15 +73,15 @@ def main_menu():
 
         for key, name, desc in items:
             k_c = color(f"[{key}]", C.BLUE)
-            n_c = color(name, C.WHITE)
+            n_c = cell(name, 18, C.WHITE)
             d_c = color(f"─ {desc}", C.DIM)
-            print(f"  {k_c}  {n_c:<24} {d_c}")
+            print(f"  {k_c}  {n_c} {d_c}")
 
         print()
         k_h = color("[H]", C.YELLOW)
         k_x = color("[X]", C.RED)
         print(f"  {k_h}  {color('Help', C.YELLOW)}"
-              f"                        "
+              f"               "
               f"{k_x}  {color('Exit', C.RED)}")
         print()
         print(_sep())

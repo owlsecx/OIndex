@@ -1,18 +1,17 @@
 from __future__ import annotations
 
 from datetime import datetime
-from pathlib import Path
 import json
 
 from .banner import show_banner
-from .colour_design_system import C, _err, _info, _ok, color, pause
+from .colour_design_system import C, _err, _info, _warn, cell, color, pause
 from .dork_db import CATEGORIES, CAT_COLORS, DORK_DB
 from .identity_constants import TOOL, VERSION
 from .input_helpers import _ask, _confirm
-from .save_results import _save_html
+from .save_results import _save_html, _write_text
 from .search_url import _search_url
 from .session_state import REPORT_DIR
-from .validation import _validate_domain
+from .validation import _validate_domain, read_lines
 from . import session_state as state
 
 # ═══════════════════════════════════════════════════════════════
@@ -31,11 +30,13 @@ def action_multidomain():
     for i, cat in enumerate(CATEGORIES, 1):
         n = len(DORK_DB[cat])
         col = CAT_COLORS.get(cat, C.WHITE)
-        print(f"  {color(str(i), C.DIM):<5}{color(cat, col):<20}{color(f'({n})', C.DIM)}")
+        print(f"  {cell(i, 5, C.DIM)}{cell(cat, 18, col)}{color(f'({n})', C.DIM)}")
     print()
     cc = _ask("Category # (or name)", "1")
     if cc.isdigit():
         try:
+            if int(cc) < 1:
+                raise IndexError
             cat = CATEGORIES[int(cc) - 1]
         except IndexError:
             _err("Invalid category."); pause(); return
@@ -52,15 +53,17 @@ def action_multidomain():
     if src == "2":
         path = _ask("Domains file", "domains.txt")
         try:
-            domains = [l.strip() for l in Path(path).read_text(encoding="utf-8").splitlines()
-                       if l.strip() and not l.startswith("#")]
-        except Exception as e:
+            domains = read_lines(path)
+        except OSError as e:
             _err(str(e)); pause(); return
     else:
         raw = _ask("Domains", "example.com,test.local")
         domains = [d.strip() for d in raw.split(",") if d.strip()]
 
-    domains = [_validate_domain(d) for d in domains]
+    wrong   = [d for d in domains if not _validate_domain(d)]
+    if wrong:
+        _warn(f"Left out, not a domain: {', '.join(wrong[:5])}" + (" …" if len(wrong) > 5 else ""))
+    domains = list(dict.fromkeys(filter(None, map(_validate_domain, domains))))
     if not domains:
         _err("No domains."); pause(); return
 
@@ -75,28 +78,25 @@ def action_multidomain():
     print()
     print(color(f"  ┌─ GENERATED {len(rows)} URLS", C.YELLOW + C.BOLD))
     for r in rows[:20]:
-        print(f"  {color(r['domain'], C.WHITE):<22} {color(r['name'][:28], C.CYAN)}")
+        print(f"  {cell(r['domain'], 22, C.WHITE)} {color(r['name'][:28], C.CYAN)}")
         print(f"    {color(r['url'][:70], C.DIM)}")
     if len(rows) > 20:
         print(color(f"  … +{len(rows)-20} more", C.DIM))
 
     print()
     if _confirm("Save all URLs?"):
-        REPORT_DIR.mkdir(exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         out_txt = REPORT_DIR / f"oindex_multidomain_{stamp}.txt"
         lines = [f"{TOOL} {VERSION} multi-domain · cat={cat} · {ts}", "=" * 70, ""]
         for r in rows:
             lines += [f"[{r['domain']}] {r['name']}", f"  {r['dork']}", f"  {r['url']}", ""]
-        out_txt.write_text("\n".join(lines), encoding="utf-8")
-        _ok(f"TXT  → {out_txt}")
+        _write_text(out_txt, "\n".join(lines))
         out_json = REPORT_DIR / f"oindex_multidomain_{stamp}.json"
-        out_json.write_text(json.dumps({
+        _write_text(out_json, json.dumps({
             "tool": TOOL, "version": VERSION, "category": cat,
             "domains": domains, "engine": state._active_engine, "results": rows,
-        }, indent=2), encoding="utf-8")
-        _ok(f"JSON → {out_json}")
+        }, indent=2, ensure_ascii=False))
         if _confirm("Also HTML?"):
             _save_html(f"multidomain:{cat}", ",".join(domains[:5]),
                        [{"dork": r["dork"], "url": r["url"]} for r in rows],

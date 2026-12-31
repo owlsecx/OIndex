@@ -42,12 +42,20 @@ def color(text: str, clr: str) -> str:
     return clr + str(text) + C.RESET
 
 
+def cell(text, width: int, clr: str) -> str:
+    """Coloured text padded to a column: colour codes do not count."""
+    return color(f"{text:<{width}}", clr)
+
+
 def clear():
     os.system("cls" if os.name == "nt" else "clear")
 
 
 def pause():
-    input(color("\n[↩] Press Enter to return to main menu…", C.YELLOW))
+    try:
+        input(color("\n[↩] Press Enter to return to main menu…", C.YELLOW))
+    except EOFError:
+        pass
 
 
 def _sep(ch: str = "─", col: str = C.CYAN) -> str:

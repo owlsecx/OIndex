@@ -15,15 +15,20 @@ _logfile: Optional[Path] = None
 
 def _init_log():
     global _logfile
-    LOG_DIR.mkdir(exist_ok=True)
     stamp    = datetime.now().strftime("%Y%m%d_%H%M%S")
     _logfile = LOG_DIR / f"oindex_{stamp}.log"
-    logging.basicConfig(
-        filename=str(_logfile),
-        level=logging.INFO,
-        format="%(asctime)s [%(levelname)s] %(module)s:%(lineno)d %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S",
-    )
+    try:
+        LOG_DIR.mkdir(exist_ok=True)
+        logging.basicConfig(
+            filename=str(_logfile),
+            level=logging.INFO,
+            format="%(asctime)s [%(levelname)s] %(module)s:%(lineno)d %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
+            encoding="utf-8",
+        )
+    except OSError:
+        # a folder without write access must not stop the tool
+        logging.basicConfig(handlers=[logging.NullHandler()])
 
 def _log(msg: str, level: str = "info"):
     fn = getattr(logging, level, logging.info)

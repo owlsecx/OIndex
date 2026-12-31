@@ -1,23 +1,34 @@
 from __future__ import annotations
 
-import sys
-
-from .colour_design_system import C, clear, color
-from .history import _save_history
-from .identity_constants import DEV, SITE
+import atexit
+import signal
+import threading
 
 # ═══════════════════════════════════════════════════════════════
 # SIGNAL HANDLER
 # ═══════════════════════════════════════════════════════════════
 
 
-def _on_sigint(sig, frame):
-    clear()
-    _save_history()
-    print(color(
-        f"\n  [!] OIndex interrupted.  {DEV}  ·  {SITE}\n",
-        C.YELLOW))
-    sys.exit(0)
+def single_interrupt() -> None:
+    """Make one Ctrl+C count once.
 
+    A packaged program receives it twice, and the second one would break off
+    the clean-up that the first one started."""
+    armed = True
 
-# ═══════════════════════════════════════════════════════════
+    def rearm():
+        nonlocal armed
+        armed = True
+
+    def handler(signum, frame):
+        nonlocal armed
+        if not armed:           # the second one arrives while the first is raised
+            return
+        armed = False
+        timer = threading.Timer(0.7, rearm)
+        timer.daemon = True
+        timer.start()
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGINT, handler)
+    atexit.register(signal.signal, signal.SIGINT, signal.SIG_IGN)

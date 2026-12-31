@@ -3,9 +3,10 @@ from __future__ import annotations
 from datetime import datetime
 
 from .banner import show_banner
-from .colour_design_system import C, _info, _ok, color, pause
+from .colour_design_system import C, _err, _info, color, pause
 from .identity_constants import TOOL
 from .input_helpers import _ask, _confirm
+from .save_results import _write_text
 from .session_state import REPORT_DIR
 from .validation import _validate_domain
 
@@ -22,6 +23,8 @@ def action_combinator():
     print()
 
     domain = _validate_domain(_ask("Target domain", "example.com"))
+    if not domain:
+        _err("Not a valid domain."); pause(); return
     filetypes = _ask("Filetypes (comma, blank=skip)", "pdf,xlsx,sql,env")
     inurls = _ask("inurl terms (comma, blank=skip)", "admin,backup,api")
     intitles = _ask("intitle terms (comma, blank=skip)", "")
@@ -41,7 +44,7 @@ def action_combinator():
                     if ft:
                         parts.append(f"filetype:{ft}")
                     if iu:
-                        parts.append(f"inurl:{iu}")
+                        parts.append(f'inurl:"{iu}"' if " " in iu else f"inurl:{iu}")
                     if it:
                         parts.append(f'intitle:"{it}"')
                     if kw:
@@ -66,15 +69,13 @@ def action_combinator():
 
     print()
     if _confirm("Export combination list?"):
-        REPORT_DIR.mkdir(exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         out = REPORT_DIR / f"oindex_combos_{stamp}.txt"
         body = "\n".join(
             [f"# {TOOL} combinator · {domain}", "# one dork per line", ""] + unique
         )
-        out.write_text(body, encoding="utf-8")
-        _ok(f"Saved → {out}")
-        _info("Tip: feed this file into Batch Run (option 3).")
+        if _write_text(out, body + "\n"):
+            _info("Tip: feed this file into Batch Run (option 3).")
     pause()
 
 

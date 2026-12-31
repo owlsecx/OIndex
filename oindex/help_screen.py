@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from .dork_executor import KEY_VARIABLE
+from .own_templates import total_dorks
 from .banner import show_banner
 from .colour_design_system import C, color, pause
-from .dork_db import CATEGORIES, DORK_DB, TOTAL_DORKS
+from .dork_db import CATEGORIES, DORK_DB
 from .identity_constants import DEV, SITE, TOOL, VERSION
 from .session_state import SEARCH_ENGINES
 from .terminal_size import _term_width
@@ -35,7 +37,7 @@ def show_help():
         row("  for authorised OSINT and security research."),
         row(),
         row("MODULES"),
-        row(f"  1  Dork Templates    — {TOTAL_DORKS}+ ready templates"),
+        row(f"  1  Dork Templates    — {total_dorks()} ready templates"),
         row("  2  Dork Builder      — build custom query step-by-step"),
         row("  3  Batch Run         — run dork list from file"),
         row("  4  Template Browser  — view and export all templates"),
@@ -62,6 +64,13 @@ def show_help():
         marker = "◆ " if eng == state._active_engine else "  "
         lines.append(row(f"  {marker}{eng}"))
     lines += [
+        row(),
+        row("OWN TEMPLATES"),
+        row("  ~/.config/oindex/templates.json, or --templates FILE"),
+        row("  {\"category\": [{\"name\": …, \"dork\": …, \"description\": …}]}"),
+        row(),
+        row("AUTO-SEARCH (optional)"),
+        row(f"  set ${KEY_VARIABLE} to your Brave Search API key"),
         row(),
         row("OUTPUT  →  oindex_reports/"),
         row("  TXT  ·  JSON  ·  CSV  ·  HTML  ·  LOG"),

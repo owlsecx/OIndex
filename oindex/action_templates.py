@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+from .own_templates import total_dorks
 from .banner import show_banner
-from .colour_design_system import C, _err, _info, _sep, color, pause
-from .dork_db import CATEGORIES, CAT_COLORS, DORK_DB, TOTAL_DORKS
+from .colour_design_system import C, _err, _info, _sep, cell, color, pause
+from .dork_db import CATEGORIES, CAT_COLORS, DORK_DB
 from .execute_widget import _execute_query
 from .input_helpers import _ask
 from .validation import _validate_domain
@@ -18,7 +19,7 @@ def action_templates():
     print(color("  ┌─ DORK TEMPLATE LIBRARY", C.YELLOW + C.BOLD))
     print()
     print(color(
-        f"  {TOTAL_DORKS} templates  ·  {len(CATEGORIES)} categories  ·  "
+        f"  {total_dorks()} templates  ·  {len(CATEGORIES)} categories  ·  "
         f"engine: {state._active_engine}",
         C.WHITE))
     print()
@@ -28,14 +29,16 @@ def action_templates():
     for i, cat in enumerate(CATEGORIES, 1):
         n   = len(DORK_DB[cat])
         col = CAT_COLORS.get(cat, C.WHITE)
-        print(f"  {color(str(i), C.DIM):<5}"
-              f"{color(cat, col):<20}"
+        print(f"  {cell(i, 5, C.DIM)}"
+              f"{cell(cat, 18, col)}"
               f"{color(f'({n} dorks)', C.DIM)}")
     print()
 
     cc = _ask("Category # (or name)", "1")
     if cc.isdigit():
         try:
+            if int(cc) < 1:
+                raise IndexError
             cat = CATEGORIES[int(cc) - 1]
         except IndexError:
             _err("Invalid category number.")
@@ -46,8 +49,11 @@ def action_templates():
         _err(f"Unknown category: {cc}")
         pause(); return
 
-    raw_domain = _ask("Target domain (or Enter to skip)", "example.com")
+    raw_domain = _ask("Target domain", "example.com")
     domain     = _validate_domain(raw_domain)
+    if not domain:
+        _err(f"Not a valid domain: {raw_domain}")
+        pause(); return
     if domain != raw_domain:
         _info(f"Domain normalised → {color(domain, C.WHITE)}")
 

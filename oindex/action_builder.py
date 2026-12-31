@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Dict, List
 
 from .banner import show_banner
-from .colour_design_system import C, _err, _hit, _info, _sep, _warn, color, pause
+from .colour_design_system import C, _err, _hit, _info, _sep, _warn, cell, color, pause
 from .execute_widget import _execute_query
 from .input_helpers import _ask
 from .search_url import _search_url
@@ -11,6 +11,23 @@ from .search_url import _search_url
 # ═══════════════════════════════════════════════════════════════
 # ACTION 2 — INTERACTIVE DORK BUILDER
 # ═══════════════════════════════════════════════════════════════
+
+
+def _part(op: str, val: str) -> str:
+    """Write one operator the way search engines expect it."""
+    op, bare = op.strip(), op.strip().rstrip(":")
+    if not val:
+        return op
+    phrase = f'"{val}"' if " " in val and not val.startswith(('"', "(")) else val
+    if op == "-":
+        return "-" + phrase
+    if bare.upper() == "OR":
+        return f"OR {val}"
+    if op in ('"..."', '"'):
+        return '"' + val.strip('"') + '"'
+    if op == "*":
+        return f"* {val}"
+    return f"{bare}:{phrase}"
 
 
 def action_builder():
@@ -27,7 +44,7 @@ def action_builder():
         "intext":   "Keyword in page body",
         "filetype": "Specific file type",
         "ext":      "File extension",
-        "cache":    "Google cached version",
+        "cache":    "Google cached version (retired in 2024)",
         "related":  "Related websites",
         "OR":       "Boolean OR",
         "-":        "Exclude term",
@@ -39,7 +56,7 @@ def action_builder():
 
     print(color("  ┌─ OPERATORS", C.YELLOW + C.BOLD))
     for op, desc in OPERATORS.items():
-        print(f"    {color(op, C.CYAN):<16}  {color(desc, C.DIM)}")
+        print(f"    {cell(op, 12, C.CYAN)}  {color(desc, C.DIM)}")
     print()
 
     parts: List[str] = []
@@ -67,7 +84,7 @@ def action_builder():
         if ch == "1":
             op  = _ask("Operator (e.g. site, inurl, filetype)", "site")
             val = _ask("Value (e.g. example.com, admin, pdf)", "")
-            parts.append(f"{op}:{val}" if val else op)
+            parts.append(_part(op, val))
 
         elif ch == "2":
             kw = _ask("Keyword", "")
@@ -101,7 +118,7 @@ def action_builder():
     print(f"    {color(query, C.YELLOW + C.BOLD)}")
     print()
     g_url = _search_url(query)
-    _hit("Search URL", g_url[:65] + "…", C.DIM)
+    _hit("Search URL", g_url[:65] + ("…" if len(g_url) > 65 else ""), C.DIM)
     print(_sep())
 
     _execute_query(query, "", "custom")
